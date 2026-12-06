@@ -30,6 +30,7 @@ export default function HomePage() {
   return (
     <div className={styles.shell}>
       <RegistryHeader />
+      <main>
       <section className={styles.hero} aria-labelledby="registry-title">
         <div className={styles.heroInner}>
           <div>
@@ -52,6 +53,37 @@ export default function HomePage() {
           </section>
         </div>
       </section>
+        <section className={styles.surface} aria-labelledby="ssint-about">
+          <p className={styles.eyebrow}>About SSINT Grading</p>
+          <h2 id="ssint-about" className={styles.certTitle}>See how your card earned its grade.</h2>
+          <p className={styles.bodyText}>SSINT is a UK trading card grading company for Pokémon, Yu-Gi-Oh!, One Piece, sports cards and more. Collectors can use the unique ID on a slab to look up its certificate and, where available, the detailed grading report.</p>
+
+          <div style={{display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 12, marginTop: 24}}>
+            <article className={styles.panel}>
+              <p className={styles.eyebrow}>01 / The AI Grader</p>
+              <h3>More than a number</h3>
+              <p className={styles.bodyText}>Our AI grading system assesses the corners, edges, surface and centring on both sides of the card. The digital report shows the breakdown behind the grade.</p>
+              <a className={styles.secondary} href="https://ssintgrading.com/pages/ai-grader-r">See how the AI Grader works</a>
+            </article>
+            <article className={styles.panel}>
+              <p className={styles.eyebrow}>02 / The SSINT slab</p>
+              <h3>Made to protect and display</h3>
+              <p className={styles.bodyText}>Fully graded cards are sealed in a UV-protective case with a laser-engraved aluminium label. The SSINT ID links the physical slab to its Registry record.</p>
+              <a className={styles.secondary} href="https://ssintgrading.com/pages/about-r">Why collectors choose SSINT</a>
+            </article>
+          </div>
+
+          <section className={styles.panel} style={{marginTop: 24}} aria-labelledby="ssint-submit">
+            <p className={styles.eyebrow}>Your collection</p>
+            <h2 id="ssint-submit">Have a card you’d like to grade?</h2>
+            <p className={styles.bodyText}>Compare prices and turnaround times, then see how to register and post your cards.</p>
+            <div className={styles.actions}>
+              <a className={styles.btn} href="https://ssintgrading.com/pages/ukgrading">Compare grading services</a>
+              <a className={styles.secondary} href="https://ssintgrading.com/pages/submission-guide-r">How to submit</a>
+            </div>
+          </section>
+        </section>
+      </main>
       <section className={styles.feedbackWrap} aria-label="Registry support">
         <div className={styles.feedback}>
           <p>Older slabs may have a certificate without a digital grading report.</p>
