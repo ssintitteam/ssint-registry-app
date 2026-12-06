@@ -1,420 +1,137 @@
 "use client";
 
-import type React from "react";
-
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
-import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card";
-import { Badge } from "../../components/ui/badge";
-import { Sparkles, Zap, Search, Upload, MessageSquare } from "lucide-react";
-import RiseLoader from "react-spinners/RiseLoader";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import type { FormEvent } from "react";
+import { ArrowUpRight, Fingerprint, ScanLine, ShieldCheck } from "lucide-react";
 import FeedbackModal from "../allpages/feedbackModal";
+import { RegistryHeader } from "../registry-chrome";
+import styles from "../registry-theme.module.css";
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+const ID_PATTERN = /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
+const SHOP = "https://ssintgrading.com";
+const SPECIMEN = "https://cloud.appwrite.io/v1/storage/buckets/6775a4990027d4965a7d/files/6b0970d6001745f392f0/view?project=67756cb000335c15693f";
 
-export interface DetailsForReport {
-  ssint_id: string;
-  grading_data_front: string;
-  grading_data_back: string;
-  frontImageUrl: string;
-  backImageUrl: string;
-}
-
-export interface DataFromDB {
-  certDetails: DetailsForReport;
-}
+const benefits = [
+  { icon: ScanLine, label: "01 / THE AI GRADER", title: "See what shaped your grade", body: "See how the corners, edges, surface and centring each contributed to the grade, on both sides of the card.", path: "/pages/ai-grader-r", link: "Explore the AI Grader" },
+  { icon: Fingerprint, label: "02 / THE ENGRAVING", title: "Laser-engraved aluminium", body: "The card name and unique SSINT ID are engraved into the aluminium label. We can engrave card names in their original script.", path: "/pages/about-r", link: "Explore the SSINT slab" },
+  { icon: ShieldCheck, label: "03 / THE CASE", title: "Sealed in a UV-protective case", body: "Fully graded cards are sealed in a clear, ultrasonically welded case so you can see both sides while keeping the card protected.", path: "/pages/ukgrading", link: "Compare grading services" },
+];
 
 export default function HomePage() {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const aiSectionRef = useRef<HTMLDivElement>(null);
-  const inputSectionRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<HTMLDivElement>(null);
-  const [reportId, setReportId] = useState<string>("");
-  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false)
+  const router = useRouter();
+  const [ssintId, setSsintId] = useState("");
+  const [error, setError] = useState("");
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [checking, startLookup] = useTransition();
+  const specimenRef = useRef<HTMLElement>(null);
+  const [specimenIsSeen, setSpecimenIsSeen] = useState(false);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Hero animation
-      gsap.fromTo(
-        heroRef.current?.children || [],
-        {
-          opacity: 0,
-          y: 100,
-          scale: 0.8,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 1.5,
-          stagger: 0.3,
-          ease: "power3.out",
-        }
-      );
-
-      // AI section animations
-      const aiTitle = aiSectionRef.current?.querySelector(".ai-title");
-
-      if (aiTitle && aiSectionRef.current) {
-        gsap.fromTo(
-          aiTitle,
-          { opacity: 0, y: 50 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1,
-            scrollTrigger: {
-              trigger: aiSectionRef.current,
-              start: "top 80%",
-            },
-          }
-        );
+    const target = specimenRef.current;
+    if (!target || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setSpecimenIsSeen(true);
+        observer.disconnect();
       }
-      // Floating animation for AI cards
-      gsap.to(cardsRef.current?.children || [], {
-        y: -10,
-        duration: 2,
-        ease: "power2.inOut",
-        stagger: 0.2,
-        repeat: -1,
-        yoyo: true,
-        scrollTrigger: {
-          trigger: cardsRef.current,
-          start: "top 80%",
-        },
-      });
-
-      // Input sections animation
-      gsap.fromTo(
-        inputSectionRef.current?.children || [],
-        {
-          opacity: 0,
-          x: -100,
-          rotationY: -15,
-        },
-        {
-          opacity: 1,
-          x: 0,
-          rotationY: 0,
-          duration: 1,
-          stagger: 0.3,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: inputSectionRef.current,
-            start: "top 80%",
-          },
-        }
-      );
-
-      // Sparkle animation
-      gsap.to(".sparkle", {
-        rotation: 360,
-        duration: 3,
-        ease: "none",
-        repeat: -1,
-      });
-
-      // Pulse animation for badges
-      gsap.to(".pulse-badge", {
-        scale: 1.05,
-        duration: 1.5,
-        ease: "power2.inOut",
-        repeat: -1,
-        yoyo: true,
-      });
-    });
-
-    return () => ctx.revert();
+    }, { threshold: 0.25 });
+    observer.observe(target);
+    return () => observer.disconnect();
   }, []);
 
-  const scrollToInputs = () => {
-    if (inputSectionRef.current) {
-      gsap.to(window, {
-        duration: 1.5,
-        scrollTo: {
-          y: inputSectionRef.current,
-          offsetY: 100,
-        },
-        ease: "power2.inOut",
-      });
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const id = ssintId.trim().toUpperCase();
+    if (id.length > 40 || !ID_PATTERN.test(id)) {
+      setError("Enter the letters and numbers printed on your slab, for example AIG3105.");
+      return;
     }
-  };
-
-  const [ssintId, setSsintId] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(false);
-  const [certLoading, setCertLoading] = useState<boolean>(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const response = await fetch(`/api/getCertificate/${ssintId}`); //returns a promise
-    const data = await response.json();
-    const certDetails = data.certDetails;
-
-    // Navigate to the certificate page with query params
-    if (response.status === 200) {
-      router.push(
-        `/certificate?certDetails=${encodeURIComponent(
-          JSON.stringify(certDetails)
-        )}`
-      );
-      setLoading(false);
-    } else {
-      toast.error("Something went wrong while getting certificate");
-    }
-  };
-
-  const router = useRouter();
-  const handleReport = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Animate button on submit
-    gsap.to(e.target, {
-      scale: 0.95,
-      duration: 0.1,
-      yoyo: true,
-      repeat: 1,
-    });
-
-    if (!reportId.trim()) return;
-    setCertLoading(true);
-    router.push(`/final-report/${reportId}`);
-  };
+    setError("");
+    startLookup(() => router.push("/certificate/" + encodeURIComponent(id)));
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 text-gray-900 overflow-hidden">
-      {/* Animated background elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-pulse delay-1000"></div>
-      </div>
-
-      {/* Hero Section */}
-      <section className="relative min-h-screen  flex items-center justify-center px-4">
-        <div ref={heroRef} className="text-center space-y-8">
-          {/* Logo */}
-          <div className="container mx-auto flex justify-center items-center py-4 px-4">
-            <Image
-              src="/ssintLogo.png" // Path to the logo in the public folder
-              alt="SSINT Logo"
-              width={200} // Set the width
-              height={50} // Set the height
-              priority
-            ></Image>
-          </div>
-          <div className="relative">
-            <Sparkles className="sparkle absolute -top-8 -left-8 w-8 h-8 text-blue-500" />
-            <h1 className="text-6xl md:text-8xl font-bold bg-gradient-to-r from-black via-gray-800 to-gray-900 bg-clip-text text-transparent leading-tight">
-              SSINT. REGISTRY
-            </h1>
-            <Sparkles className="sparkle absolute -bottom-4 -right-4 w-6 h-6 text-purple-500" />
-          </div>
-          <p className="text-2xl md:text-3xl text-gray-600 font-light tracking-wide">
-            Verified, Secured, Trusted
-          </p>
-          <div className="flex justify-center space-x-4">
-           
-            <Badge className="pulse-badge bg-blue-100 text-blue-700 border-blue-300">
-              <Zap className="w-4 h-4 mr-1" />
-              AI-Powered
-            </Badge>
-          </div>
-          <div className="mt-12">
-            <Button
-              onClick={scrollToInputs}
-              size="lg"
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-8 py-4 text-lg shadow-lg hover:shadow-xl transition-all duration-300 animate-bounce"
-            >
-              Get Started
-              <Zap className="w-5 h-5 ml-2" />
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* AI Trading Card Grader Section */}
-      <section
-        ref={aiSectionRef}
-        className="relative py-20 px-4 bg-gradient-to-r from-gray-50 to-white"
-      >
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="ai-title text-5xl md:text-6xl pb-3 font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Introducing AI Trading Card Grader
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Revolutionary artificial intelligence technology that analyzes and
-              grades your trading cards with unprecedented accuracy and speed.
-            </p>
-          </div>
-
-          <div ref={cardsRef} className="grid md:grid-cols-2 gap-8 mb-16">
-            <Card className="bg-white/80 border-blue-200 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow">
-              <CardHeader>
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                  <Sparkles className="w-6 h-6 text-blue-600" />
+    <div className={styles.shell}>
+      <RegistryHeader />
+      <main>
+        <section className={styles.hero} aria-labelledby="registry-title">
+          <div className={styles.heroInner}>
+            <div>
+              <p className={styles.eyebrow}>SSINT / UK grading lab</p>
+              <h1 id="registry-title">Verify your slab.</h1>
+              <p className={styles.lead}>Enter the SSINT ID to see the card, its grade and the official certificate. Open the detailed grading report where available.</p>
+            </div>
+            <section id="verify-a-card" className={`${styles.panel} ${styles.lookupPanel}`} aria-labelledby="verify-title">
+              <p className={styles.eyebrow}>Certificate and report lookup</p>
+              <h2 id="verify-title">Verify a Card</h2>
+              <form onSubmit={handleSubmit}>
+                <label className={styles.label} htmlFor="registry-id">SSINT ID</label>
+                <div className={styles.entry}>
+                  <input id="registry-id" type="text" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={40} value={ssintId} placeholder="e.g. AIG3105" required aria-invalid={!!error} aria-describedby={error ? "registry-help registry-error" : "registry-help"} onChange={(event) => {setSsintId(event.target.value);if (error) setError("");}}/>
+                  <button type="submit" className={styles.btn} disabled={checking}>{checking ? "Checking…" : "Verify"}</button>
                 </div>
-                <CardTitle className="text-gray-900">
-                  AI-Powered Analysis
-                </CardTitle>
-                <CardDescription className="text-gray-600">
-                  Advanced machine learning algorithms analyze card condition
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card className="bg-white/80 border-purple-200 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow">
-              <CardHeader>
-                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                  <Zap className="w-6 h-6 text-purple-600" />
-                </div>
-                <CardTitle className="text-gray-900">Instant Results</CardTitle>
-                <CardDescription className="text-gray-600">
-                  Get comprehensive grading reports in seconds, not days or
-                  weeks
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Input Sections */}
-      <section
-        ref={inputSectionRef}
-        className="relative py-20 px-4 bg-gradient-to-r from-white to-gray-50"
-      >
-        <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-12">
-          {/* Submit Card Section */}
-          <Card className="bg-white/90 border-blue-200 backdrop-blur-sm shadow-lg">
-            <CardHeader>
-              <CardTitle className="text-2xl text-gray-900 flex items-center">
-                <Upload className="w-6 h-6 mr-2 text-blue-600" />
-                View Certificate
-              </CardTitle>
-              <CardDescription className="text-gray-600">
-                Enter your SSINT ID to view your certificate
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <label
-                    htmlFor="submit-id"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    SSINT ID
-                  </label>
-                  <Input
-                    id="submit-id"
-                    type="text"
-                    value={ssintId}
-                    onChange={(e) => setSsintId(e.target.value)}
-                    placeholder="Enter your SSINT ID"
-                    className="bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-blue-500"
-                    required
-                  />
-                </div>
-                {loading ? (
-                  <RiseLoader
-                    size={10}
-                    color="blue"
-                    loading={loading}
-                  ></RiseLoader>
-                ) : (
-                  <Button
-                    type="submit"
-                    className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 transition-all duration-300 shadow-lg hover:shadow-xl"
-                  >
-                    View Certificate
-                  </Button>
-                )}
+                <p id="registry-help" className={styles.help}>Use the SSINT ID printed on your slab label.</p>
+                {error && <p id="registry-error" role="alert" className={styles.help}>{error}</p>}
               </form>
-            </CardContent>
-          </Card>
+            </section>
+          </div>
+        </section>
 
-          {/* View Report Section */}
-          <Card className="bg-white/90 border-purple-200 backdrop-blur-sm shadow-lg">
-            <CardHeader>
-              <CardTitle className="text-2xl text-gray-900 flex items-center">
-                <Search className="w-6 h-6 mr-2 text-purple-600" />
-                View Report
-              </CardTitle>
-              <CardDescription className="text-gray-600">
-                Access your AI grading report and verification details
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleReport} className="space-y-6">
-                <div>
-                  <label
-                    htmlFor="report-id"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    SSINT ID
-                  </label>
-                  <Input
-                    id="report-id"
-                    type="text"
-                    value={reportId}
-                    onChange={(e) => setReportId(e.target.value)}
-                    placeholder="Enter SSINT ID"
-                    className="bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:border-purple-500 focus:ring-purple-500"
-                    required
-                  />
-                </div>
-                {certLoading ? (
-                  <RiseLoader
-                    size={10}
-                    color="blue"
-                    loading={certLoading}
-                  ></RiseLoader>
-                ) : (
-                  <Button
-                    type="submit"
-                    className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold py-3 transition-all duration-300 shadow-lg hover:shadow-xl"
-                  >
-                    View Report
-                  </Button>
-                )}
-              </form>
-            </CardContent>
-          </Card>
+        <section className={`${styles.surface} ${styles.registryStory}`} aria-labelledby="ssint-about">
+          <p className={styles.eyebrow}>Why collectors choose SSINT</p>
+          <h2 id="ssint-about" className={styles.storyHeading}>More than a grade.</h2>
+          <p className={styles.bodyText}>UK-based grading for Pokémon, Yu-Gi-Oh!, One Piece, sports cards and more. See what sets an SSINT slab apart and what you can check in the Registry.</p>
+          <div className={styles.benefitGrid}>
+            {benefits.map(({icon: Icon, label, title, body, path, link}) => (
+              <article className={styles.benefit} key={label}>
+                <Icon aria-hidden="true" className={styles.benefitIcon} size={23} strokeWidth={1.7}/>
+                <p className={styles.eyebrow}>{label}</p>
+                <h3>{title}</h3>
+                <p className={styles.bodyText}>{body}</p>
+                <a className={styles.storyLink} href={SHOP + path}>{link} <ArrowUpRight aria-hidden="true" size={15}/></a>
+              </article>
+            ))}
+          </div>
+
+          <section ref={specimenRef} data-motion-ready={specimenIsSeen || undefined} className={styles.specimen} aria-labelledby="registry-example">
+            <div className={styles.specimenMedia}>
+              <div className={styles.slabFrame}>
+                <Image src={SPECIMEN} width={240} height={342} sizes="(max-width: 680px) 145px, 178px" alt="Franco Colapinto trading card in an SSINT slab with its silver engraved label"/>
+              </div>
+            </div>
+            <div className={styles.specimenCopy}>
+              <p className={styles.eyebrow}>From the Registry · AIG3105</p>
+              <h2 id="registry-example">Franco Colapinto</h2>
+              <p className={styles.bodyText}>See a real SSINT grade 10 certificate, then open its report to see the breakdown behind the grade.</p>
+              <div className={styles.storyActions}>
+                <Link className={styles.secondary} href="/certificate/AIG3105">View example certificate</Link>
+                <Link className={styles.storyLink} href="/final-report/AIG3105">View example report <ArrowUpRight aria-hidden="true" size={15}/></Link>
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.submission} aria-labelledby="ssint-submit">
+            <div>
+              <p className={styles.eyebrow}>Your collection</p>
+              <h2 id="ssint-submit">Have a card you’d like to grade?</h2>
+              <p className={styles.bodyText}>Choose a service, then see how to register and post your cards.</p>
+            </div>
+            <div className={styles.storyActions}>
+              <a className={styles.btn} href={SHOP + "/pages/ukgrading"}>See prices &amp; turnaround times</a>
+              <a className={styles.secondary} href={SHOP + "/pages/submission-guide-r"}>How to submit</a>
+            </div>
+          </section>
+        </section>
+      </main>
+      <section className={styles.feedbackWrap} aria-label="Registry support">
+        <div className={styles.feedback}>
+          <p>Older slabs may have a certificate without a digital grading report.</p>
+          <button type="button" className={styles.minorButton} onClick={() => setIsFeedbackOpen(true)}>Share feedback</button>
         </div>
       </section>
-
-            <section className="relative py-16 px-4 bg-gradient-to-r from-gray-50 to-white border-t border-gray-200">
-        <div className="max-w-4xl mx-auto flex justify-center">
-          <Button
-            onClick={() => setIsFeedbackOpen(true)}
-            size="lg"
-            className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold px-8 py-4 text-lg shadow-lg hover:shadow-xl transition-all duration-300"
-          >
-            <MessageSquare className="w-5 h-5 mr-2" />
-            Send Feedback on AI Grading
-          </Button>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="relative py-12 px-4 border-t border-gray-200 bg-white">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-gray-500">© 2025 SSINT Registry</p>
-        </div>
-      </footer>
-
       <FeedbackModal isOpen={isFeedbackOpen} onClose={() => setIsFeedbackOpen(false)} />
     </div>
   );
