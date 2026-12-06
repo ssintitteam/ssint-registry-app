@@ -3,7 +3,7 @@ type RecordValue = Record<string, unknown>;
 type PublicValue = string | number | null;
 
 const REGISTRY_ORIGIN = "https://www.ssintregistry.com";
-const APPWRITE_IMAGE_HOSTS = new Set(["cloud.appwrite.io"]);
+const APPWRITE_IMAGE_HOSTS = new Set(["cloud.appwrite.io", "fra.cloud.appwrite.io"]);
 const LOOKUP_TIMEOUT_MS = 5000;
 const CERTIFICATE_FIELDS = [
   "ssintId", "cardName", "cardNumber", "cardSet", "cardYear", "cardPublisher",
@@ -82,7 +82,10 @@ function getConfig(kind: "certificate" | "report") {
   const database = process.env.NEXT_DATABASE_ID;
   const collection = kind === "certificate" ? process.env.NEXT_COLLECTION_ID_CERT : process.env.NEXT_COLLECTION_ID;
   const key = process.env.SSINT_LOOKUP_APPWRITE_API_KEY || process.env.NEXT_APPWRITE_API_KEY;
-  if (!endpoint || !project || !database || !collection || !key) throw new Error("Registry data source is not configured");
+  const publicReadsOnly = process.env.SSINT_LOOKUP_PUBLIC_READS_ONLY === "true";
+  if (!endpoint || !project || !database || !collection || (!publicReadsOnly && !key)) {
+    throw new Error("Registry data source is not configured");
+  }
 
   const url = new URL(endpoint);
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
@@ -90,7 +93,7 @@ function getConfig(kind: "certificate" | "report") {
   }
   url.pathname = url.pathname.replace(/\/+$/, "") +
     `/databases/${encodeURIComponent(database)}/collections/${encodeURIComponent(collection)}/documents`;
-  return { url, key, project };
+  return { url, key: publicReadsOnly ? undefined : key, project };
 }
 
 async function getDocument(kind: "certificate" | "report", id: string): Promise<RecordValue | null> {
@@ -105,8 +108,10 @@ async function getDocument(kind: "certificate" | "report", id: string): Promise<
   ];
   for (const query of queries) config.url.searchParams.append("queries[]", JSON.stringify(query));
 
+  const headers = new Headers({ "X-Appwrite-Project": config.project, Accept: "application/json" });
+  if (config.key) headers.set("X-Appwrite-Key", config.key);
   const response = await fetch(config.url, {
-    headers: { "X-Appwrite-Project": config.project, "X-Appwrite-Key": config.key, Accept: "application/json" },
+    headers,
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
