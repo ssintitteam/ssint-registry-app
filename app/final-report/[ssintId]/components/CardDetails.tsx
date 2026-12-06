@@ -14,9 +14,13 @@ import { Label } from "../../../../components/ui/label";
 import { Input } from "../../../../components/ui/input";
 import { useTradingCard } from "../context/TradingCardContext";
 import { getGradeShadowColor } from "../util/getGradeColor";
+import { publisherMark } from "../util/publisherMark";
 
 export default function CardDetails() {
   const { gradedTradingCard } = useTradingCard();
+
+  const publisher = gradedTradingCard?.grading_data_front.card_details.cardPublisher || "";
+  const mark = publisherMark(publisher);
 
   const frontGrade =
     gradedTradingCard?.grading_data_front.grading_result.finalGrade;
@@ -226,19 +230,25 @@ export default function CardDetails() {
                   />
                 </div>
               )}
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-700">
+              <div className="col-span-2 space-y-2">
+                <Label htmlFor="report-card-publisher" className="text-sm font-semibold text-gray-700">
                   Card Publisher
                 </Label>
-                <Input
-                  value={
-                    gradedTradingCard?.grading_data_front.card_details
-                      .cardPublisher
-                  }
-                  readOnly
-                  placeholder="PSA12345678"
-                  className="bg-white/70 border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all duration-200"
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  {mark && (
+                    <span className="inline-flex h-12 w-24 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-2" data-publisher-mark>
+                      <Image src={mark} width={84} height={33} alt="" unoptimized loading="eager" className="h-8 w-full object-contain" />
+                    </span>
+                  )}
+                  <Input
+                    id="report-card-publisher"
+                    value={publisher}
+                    title={publisher || undefined}
+                    readOnly
+                    placeholder="Publisher not recorded"
+                    className="min-w-[9rem] flex-1 bg-white/70 border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all duration-200"
+                  />
+                </div>
               </div>
             </div>
             <div className="space-y-2">
