@@ -162,7 +162,8 @@ function AddReportLayoutInner({ children }: { children: React.ReactNode }) {
         scale: 2,
         useCORS: true,
         backgroundColor: "#fff",
-        foreignObjectRendering: true,
+        // The standard renderer keeps the report bounds and embeds same-origin publisher marks.
+        foreignObjectRendering: false,
       });
       const pdf = new jsPDF({
         orientation: canvas.width > canvas.height ? "landscape" : "portrait",
