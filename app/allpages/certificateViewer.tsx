@@ -1,141 +1,73 @@
+
 import Image from "next/image";
-import { Card, CardContent } from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
 import Link from "next/link";
+import { RegistryHeader } from "../registry-chrome";
+import styles from "../registry-theme.module.css";
 
+export type CertificateView = {
+  ssintId: string;
+  cardName?: string | null;
+  cardNumber?: string | number | null;
+  cardSet?: string | null;
+  cardYear?: string | number | null;
+  cardPublisher?: string | null;
+  grade?: string | number | null;
+  population?: string | number | null;
+  popHigher?: string | number | null;
+  frontImageUrl?: string | null;
+  backImageUrl?: string | null;
+  reportPath?: string | null;
+  hasReport?: boolean | null;
+};
 
-interface CertificateViewerProps {
-  certDetails: any; // Replace `any` with the specific type of `certDetails` if you know it
+function CardPhoto({url, side}: {url?: string | null; side: "Front" | "Back"}) {
+  return <figure>
+    <div className={styles.imageBox}>
+      {url ? <Image src={url} alt={side + " of graded trading card"} fill sizes="(max-width: 799px) 44vw, 216px" /> : <span>{side} photo unavailable</span>}
+    </div>
+    <figcaption>{side}</figcaption>
+  </figure>;
 }
 
-export default function CertificateViewer(props: CertificateViewerProps) {
-  const { certDetails } = props;
-
-  const date = new Date(certDetails.$createdAt);
-
-  const formattedDate = new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium", // e.g., "Jan 3, 2025"
-    timeStyle: "short", // e.g., "10:32 AM"
-  }).format(date);
-
-  
-
+export default function CertificateViewer({certDetails}: {certDetails: CertificateView}) {
+  const id = certDetails.ssintId;
+  const facts = [
+    ["SSINT ID", id],
+    ["Card number", certDetails.cardNumber],
+    ["Set", certDetails.cardSet],
+    ["Year", certDetails.cardYear],
+    ["Publisher", certDetails.cardPublisher],
+    ["Population", certDetails.population],
+    ["Population graded higher", certDetails.popHigher],
+  ].filter(([,value]) => value != null && value !== "");
   return (
-    <>
-      {certDetails ? (
-        <div className="min-h-screen bg-gradient-to-br from-purple-100 to-indigo-200 p-3 sm:p-8">
-          <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden">
-            <div className="p-3 xsm:p-6 sm:p-8">
-              <div className="flex flex-col items-end sm:items-center mb-8 relative">
-                <Button asChild
-                  variant="outline"
-                  size="sm"
-                  className="absolute left-0 top-0 flex items-center text-gray-600 hover:text-gray-800"
-                >
-                  <Link href="/">← Home</Link>
-                </Button>
-                <h2 className="xsm:text-xl sm:text-2xl font-semibold text-gray-800">
-                  SSINT. GRADING
-                </h2>
-                {/* <p className="text-sm text-gray-600">
-              Created on: {formattedDate} 
-            </p> */}
-              </div>
-              {/* <h1 className="text-3xl font-bold text-center mb-8 text-indigo-600">Certificate</h1> */}
-
-              {/* Card Images */}
-              <div className="flex justify-between sm:flex sm:justify-around mb-8">
-                <div
-                  className={`relative aspect-[0.63] xxsm:aspect-[0.72756] xsm:h-[270px] xxsm:h-[250px] h-[200px] sm:h-[345px] md:h-[405px]  rounded-lg overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105`}
-                >
-                  {certDetails.frontImageUrl?
-                  <Image 
-                src={certDetails.frontImageUrl}
-                  
-                alt="Card Front" 
-                fill={true} 
-                objectFit="fill"
-                className={`bg-gray-200`}
-              />
-                  : <p>No Image Provided</p>
-}
-                </div>
-                <div className="relative aspect-[0.63] xxsm:aspect-[0.72756] xsm:h-[270px] xxsm:h-[250px] h-[200px] sm:h-[345px] md:h-[405px] rounded-lg overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105">
-                  {certDetails.backImageUrl?
-                  <Image 
-                src={certDetails.backImageUrl}
-                alt="Card Back" 
-                fill={true}
-                objectFit="fill"
-                className="bg-gray-200"
-              />
-                 :  <p>No Image Provided</p> 
-}
-
-                </div>
-                  
-              </div>
-
-              {/* Card Details */}
-              <Card className="bg-gradient-to-r from-indigo-50 to-purple-50">
-                <CardContent className="p-6">
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                    <DetailItem label="SSINT. ID" value={certDetails.ssintId} />
-                    <DetailItem
-                      label="Card Number"
-                      value={certDetails.cardNumber}
-                    />
-                    <DetailItem
-                      label="Card Name"
-                      value={certDetails.cardName}
-                    />
-                    <DetailItem label="Card Set" value={certDetails.cardSet} />
-                    <DetailItem label="Year" value={certDetails.cardYear} />
-                    <DetailItem label="Grade" value={certDetails.grade} />
-                    <DetailItem
-                      label="Population"
-                      value={certDetails.population}
-                    />
-                    <DetailItem
-                      label="Pop Higher"
-                      value={certDetails.popHigher}
-                    />
-                    <DetailItem
-                      label="Card Publisher"
-                      value={certDetails.cardPublisher}
-                    />
-                    <DetailItem
-                      label="Label Type"
-                      value="Aluminium Laser Engraved"
-                    />
-                  </div>
-                  <div className="mt-8 bg-white p-4 rounded-lg shadow-sm">
-                    <h3 className="text-lg font-semibold mb-2 text-indigo-700">
-                      Additional Information
-                    </h3>
-                    <p className="text-gray-700 leading-relaxed">
-                      {certDetails.additionalInfo}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+    <div className={styles.shell}>
+      <RegistryHeader />
+      <section className={styles.surface} aria-label="Card verification result">
+        <article className={styles.cert}>
+          <div className={styles.certHero}>
+            <div>
+              <p className={styles.eyebrow}>Certificate verified · {id}</p>
+              <h1 className={styles.certTitle}>{certDetails.cardName || "SSINT-graded card"}</h1>
             </div>
+            {certDetails.grade != null && certDetails.grade !== "" && <div className={styles.grade}><small>SSINT Grade</small><strong>{certDetails.grade}</strong></div>}
           </div>
-        </div>
-      ) : (
-        <div>Null</div>
-      )}
-    </>
-  );
-}
-
-function DetailItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="animate-fadeIn bg-white p-3 rounded-lg shadow-sm">
-      <p className="text-sm font-medium text-gray-500 mb-1">{label}</p>
-      <p className=" text-md sm:text-lg font-semibold text-gray-900 whitespace-normal overflow-hidden break-words max-w-full">
-        {value}
-      </p>
+          <div className={styles.photos}>
+            <CardPhoto url={certDetails.frontImageUrl} side="Front" />
+            <CardPhoto url={certDetails.backImageUrl} side="Back" />
+          </div>
+          <section className={styles.panel}>
+            <h2>Certificate details</h2>
+            <dl className={styles.details}>{facts.map(([name,value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          </section>
+          <div className={styles.actions}>
+            {certDetails.hasReport === true && certDetails.reportPath && <Link className={styles.btn} href={certDetails.reportPath}>View full grading report</Link>}
+            <Link className={styles.secondary} href="/#verify-a-card">Verify another card</Link>
+            {certDetails.hasReport === false && <p className={styles.help}>No digital defect report is available for this certificate.</p>}
+            {certDetails.hasReport == null && <p className={styles.help}>Report availability could not be confirmed.</p>}
+          </div>
+        </article>
+      </section>
     </div>
   );
 }
