@@ -37,6 +37,7 @@ export default function CertificateViewer({certDetails}: {certDetails: Certifica
     ["Set", certDetails.cardSet],
     ["Year", certDetails.cardYear],
     ["Publisher", certDetails.cardPublisher],
+    ["Label Type", "Aluminium Laser Engraved"],
     ["Population", certDetails.population],
     ["Population graded higher", certDetails.popHigher],
   ].filter(([,value]) => value != null && value !== "");
