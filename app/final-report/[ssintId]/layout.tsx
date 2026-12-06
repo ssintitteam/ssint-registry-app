@@ -164,6 +164,15 @@ function AddReportLayoutInner({ children }: { children: React.ReactNode }) {
         backgroundColor: "#fff",
         // The standard renderer keeps the report bounds and embeds same-origin publisher marks.
         foreignObjectRendering: false,
+        onclone: (_document, reportCopy) => {
+          // Canvas capture does not support text clipped to a gradient.
+          // Replace it with legible solid ink in the export only.
+          for (const title of reportCopy.querySelectorAll<HTMLElement>(".bg-clip-text")) {
+            title.style.setProperty("background", "none", "important");
+            title.style.setProperty("color", "#263b63", "important");
+            title.style.setProperty("-webkit-text-fill-color", "#263b63", "important");
+          }
+        },
       });
       const pdf = new jsPDF({
         orientation: canvas.width > canvas.height ? "landscape" : "portrait",
