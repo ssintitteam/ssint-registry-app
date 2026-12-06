@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { RegistryHeader } from "../registry-chrome";
 import styles from "../registry-theme.module.css";
+import { publisherMark } from "../final-report/[ssintId]/util/publisherMark";
 
 export type CertificateView = {
   ssintId: string;
@@ -31,6 +32,7 @@ function CardPhoto({url, side}: {url?: string | null; side: "Front" | "Back"}) {
 
 export default function CertificateViewer({certDetails}: {certDetails: CertificateView}) {
   const id = certDetails.ssintId;
+  const mark = publisherMark(certDetails.cardPublisher);
   const facts = [
     ["SSINT ID", id],
     ["Card number", certDetails.cardNumber],
@@ -59,7 +61,21 @@ export default function CertificateViewer({certDetails}: {certDetails: Certifica
           </div>
           <section className={styles.panel}>
             <h2>Certificate details</h2>
-            <dl className={styles.details}>{facts.map(([name,value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+            <dl className={styles.details}>
+              {facts.map(([name, value]) => (
+                <div key={name}>
+                  <dt>{name}</dt>
+                  {name === "Publisher" && mark ? (
+                    <dd className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex h-8 w-[4.5rem] max-w-full shrink-0 items-center justify-center overflow-hidden rounded border border-slate-300 bg-white px-1.5" data-certificate-publisher-mark>
+                        <Image src={mark} width={66} height={26} className="h-6 w-full object-contain" alt="" unoptimized />
+                      </span>
+                      <span className="min-w-0">{value}</span>
+                    </dd>
+                  ) : <dd>{value}</dd>}
+                </div>
+              ))}
+            </dl>
           </section>
           <div className={styles.actions}>
             {certDetails.hasReport === true && certDetails.reportPath && <Link className={styles.btn} href={certDetails.reportPath}>View full grading report</Link>}
