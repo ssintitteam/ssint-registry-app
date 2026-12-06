@@ -52,3 +52,41 @@
 @media(min-width:800px){.heroInner{grid-template-columns:1.15fr 1fr}.cert{grid-template-columns:1fr 1.28fr}.certHero,.actions{grid-column:1/-1}}
 @media(max-width:370px){.entry{flex-wrap:wrap}.entry input{flex-basis:100%}.entry button{width:100%}}
 @media print{.mast,.reportHeader{display:none}.shell,.surface{background:#fff;padding:0}.reportPrint{border-radius:0}}
+
+/* Registry homepage only: Collector Edition navy, laser teal and brushed aluminium. */
+.lookupPanel{scroll-margin-top:24px}
+.lookupPanel .btn:disabled{cursor:wait;opacity:.8}
+.registryStory{display:grid;gap:13px;padding-bottom:12px}
+.registryStory>.eyebrow,.registryStory .bodyText{margin:0}
+.storyHeading,.specimen h2,.submission h2{margin:0;color:#f5f9fa;font-size:clamp(27px,4vw,49px);font-weight:790;line-height:1.06;letter-spacing:-.05em}
+.registryStory>.bodyText{max-width:66ch}
+.benefitGrid{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.benefit{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:clamp(17px,2.3vw,26px);border:1px solid #385364;border-radius:14px;background:linear-gradient(145deg,#172a3c,#101a28 70%)}
+.benefitIcon{color:#9af4e3;margin-bottom:21px}
+.benefit h3{font-size:clamp(19px,2vw,23px);line-height:1.12;font-weight:770;letter-spacing:-.025em;margin:0 0 10px}
+.benefit .bodyText{font-size:14px;margin:0 0 18px}
+.storyLink{display:inline-flex;gap:6px;align-items:center;color:#a7f6e7;font-size:14px;font-weight:740;text-decoration:underline;text-underline-offset:4px}
+.storyLink svg{flex-shrink:0}
+.benefit .storyLink{margin-top:auto}
+.specimen{margin:12px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:center;border:1px solid #486072;border-radius:17px;overflow:hidden;background:#101c2b}
+.specimenMedia{display:grid;place-items:center;padding:clamp(16px,3vw,36px);background:radial-gradient(ellipse at 50% 35%,#31616a,#16283b 72%);min-width:0}
+.slabFrame{isolation:isolate;position:relative;width:min(100%,178px);border-radius:9px;overflow:hidden;box-shadow:0 14px 34px #0008}
+.slabFrame img{display:block;width:100%;height:auto}
+.slabFrame::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(116deg,transparent 23%,#c0fffb25 47%,transparent 65%);transform:translateX(-120%);opacity:0}
+.specimenCopy,.submission{padding:clamp(17px,4vw,39px)}
+.specimenCopy .bodyText,.submission .bodyText{margin-top:10px}
+.specimen h2,.submission h2{font-size:clamp(24px,3.6vw,37px)}
+.storyActions{display:flex;gap:11px 17px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.submission{display:flex;justify-content:space-between;align-items:center;gap:18px;border:1px solid #487173;border-radius:17px;background:linear-gradient(125deg,#193a43,#101d2d 73%)}
+.submission .storyActions{margin-top:0}
+@media(max-width:800px){.benefitGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.submission{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.benefitGrid,.specimen{grid-template-columns:1fr}.benefitIcon{margin-bottom:13px}.slabFrame{width:min(64%,145px)}}
+@media(prefers-reduced-motion:no-preference){
+  .lookupPanel{animation:registry-settle .42s ease-out both}
+  .specimen[data-motion-ready="true"] .slabFrame::after{animation:registry-sheen 1.4s .6s ease-out 1 both}
+  .benefit,.storyLink svg{transition:border-color .2s ease,transform .2s ease}
+  .benefit:focus-within,.benefit:hover{border-color:#76b7b4}
+  .storyLink:hover svg{transform:translate(2px,-2px)}
+}
+@keyframes registry-settle{from{transform:translateY(5px)}to{transform:translateY(0)}}
+@keyframes registry-sheen{0%{opacity:0;transform:translateX(-120%)}25%{opacity:.8}85%,100%{opacity:0;transform:translateX(120%)}}
